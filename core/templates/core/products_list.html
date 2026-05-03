@@ -1,0 +1,99 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Products - Kreative Krafts Inventory Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0">
+        <i class="bi bi-bag me-2"></i>Products
+    </h1>
+    <a href="{% url 'core:add_product' %}" class="btn btn-success">
+        <i class="bi bi-plus-circle me-1"></i>Add Product
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <input type="text" name="q" class="form-control" placeholder="Search products..." 
+                       value="{{ search_query }}" autocomplete="off">
+            </div>
+            <div class="col-md-5">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="available" {% if selected_status == 'available' %}selected{% endif %}>Available</option>
+                    <option value="discontinued" {% if selected_status == 'discontinued' %}selected{% endif %}>Discontinued</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Products Grid -->
+<div class="card">
+    <div class="card-body p-0">
+        {% if products %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Status</th>
+                        <th>Current Stock</th>
+                        <th>Unit Price</th>
+                        <th>Total Value</th>
+                        <th>Last Updated</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>
+                            <strong>{{ product.name }}</strong>
+                            {% if product.description %}
+                            <br><small class="text-muted">{{ product.description|truncatewords:5 }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.status == 'available' %}
+                            <span class="badge bg-success">Available</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Discontinued</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark">{{ product.current_stock }}</span>
+                        </td>
+                        <td>₱ {{ product.unit_price|floatformat:2 }}</td>
+                        <td>
+                            <strong>₱ {{ product.total_value|floatformat:2 }}</strong>
+                        </td>
+                        <td>{{ product.updated_at|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'admin:core_product_change' product.pk %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h5>No products found</h5>
+            <p>Start by <a href="{% url 'admin:core_product_add' %}">adding a product</a></p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Reports - Kreative Krafts Inventory Tracker{% endblock %}
+
+{% block content %}
+<h1 class="page-title">
+    <i class="bi bi-bar-chart me-2"></i>Reports
+</h1>
+
+<div class="row">
+    <!-- Sales Report -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-cash-flow me-2"></i>Sales Report
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if sales_data %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Total Sold</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in sales_data %}
+                            <tr>
+                                <td>{{ sale.product__name }}</td>
+                                <td>
+                                    <span class="badge bg-light text-dark">{{ sale.total_sold }}</span>
+                                </td>
+                                <td>
+                                    <strong>₱ {{ sale.total_revenue|floatformat:2 }}</strong>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">No sales data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Material Usage Report -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="bi bi-box-seam me-2"></i>Material Usage Report
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if material_usage %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Material</th>
+                                <th>Total Used</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for usage in material_usage %}
+                            <tr>
+                                <td>{{ usage.material__name }}</td>
+                                <td>
+                                    <strong>{{ usage.total_used }}</strong>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">No material usage data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock Summary -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Low Stock Summary
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if low_stock_summary %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Material</th>
+                                <th>Current Stock</th>
+                                <th>Minimum Level</th>
+                                <th>Unit</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in low_stock_summary %}
+                            <tr>
+                                <td><strong>{{ item.name }}</strong></td>
+                                <td>
+                                    <span class="badge badge-low-stock">{{ item.current_stock }}</span>
+                                </td>
+                                <td>{{ item.minimum_stock_level }}</td>
+                                <td>{{ item.unit }}</td>
+                                <td>
+                                    <span class="badge bg-danger">⚠️ LOW</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">No low stock items</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Options -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Export Options</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">For now, use the Admin Panel to access additional reporting features:</p>
+                <a href="{% url 'admin:core_material_changelist' %}" class="btn btn-outline-primary me-2">
+                    <i class="bi bi-download me-1"></i>Materials Admin
+                </a>
+                <a href="{% url 'admin:core_product_changelist' %}" class="btn btn-outline-primary me-2">
+                    <i class="bi bi-download me-1"></i>Products Admin
+                </a>
+                <a href="{% url 'admin:core_salestransaction_changelist' %}" class="btn btn-outline-primary me-2">
+                    <i class="bi bi-download me-1"></i>Sales Admin
+                </a>
+                <a href="{% url 'admin:core_stockmovement_changelist' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-download me-1"></i>Stock Movements Admin
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

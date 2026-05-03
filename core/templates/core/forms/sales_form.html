@@ -1,0 +1,86 @@
+{% extends "core/base.html" %}
+
+{% block title %}Record Sale - Kreative Krafts Inventory Tracker{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-cart-check me-2"></i>Record Sale
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="sales-form">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.product.id_for_label }}" class="form-label">Product *</label>
+                            {{ form.product }}
+                            {% if form.product.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.product.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.quantity_sold.id_for_label }}" class="form-label">Quantity Sold *</label>
+                            {{ form.quantity_sold }}
+                            {% if form.quantity_sold.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.quantity_sold.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.unit_price.id_for_label }}" class="form-label">Unit Price (₱)</label>
+                            {{ form.unit_price }}
+                            <small class="text-muted">Leave empty to use product's default price</small>
+                            {% if form.unit_price.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.unit_price.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.customer_name.id_for_label }}" class="form-label">Customer Name *</label>
+                            {{ form.customer_name }}
+                            {% if form.customer_name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.customer_name.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label">Notes</label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.notes.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>Record Sale
+                        </button>
+                        <a href="{% url 'core:reports' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

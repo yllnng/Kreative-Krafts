@@ -1,0 +1,250 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard - Kreative Krafts Inventory Tracker{% endblock %}
+
+{% block content %}
+<h1 class="page-title">
+    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+</h1>
+
+<!-- Key Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card blue">
+            <div class="stat-card-value">{{ total_materials }}</div>
+            <div class="stat-card-label">Total Materials</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card green">
+            <div class="stat-card-value">{{ total_products }}</div>
+            <div class="stat-card-label">Total Products</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card orange">
+            <div class="stat-card-value">{{ total_suppliers }}</div>
+            <div class="stat-card-label">Suppliers</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card red">
+            <div class="stat-card-value">{{ active_alerts_count }}</div>
+            <div class="stat-card-label">Active Alerts</div>
+        </div>
+    </div>
+</div>
+
+<!-- Inventory Values -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card p-4">
+            <div class="d-flex align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1">Materials Value</h6>
+                    <h3 class="text-success mb-0">₱ {{ materials_value|floatformat:2 }}</h3>
+                </div>
+                <i class="bi bi-boxes ms-auto" style="font-size: 2rem; color: var(--success); opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4">
+            <div class="d-flex align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1">Products Value</h6>
+                    <h3 class="text-info mb-0">₱ {{ products_value|floatformat:2 }}</h3>
+                </div>
+                <i class="bi bi-bag ms-auto" style="font-size: 2rem; color: #0dcaf0; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4">
+            <div class="d-flex align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1">Total Inventory Value</h6>
+                    <h3 class="text-primary mb-0">₱ {{ total_inventory_value|floatformat:2 }}</h3>
+                </div>
+                <i class="bi bi-graph-up ms-auto" style="font-size: 2rem; color: var(--primary); opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock Alerts Section -->
+{% if active_alerts %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Low Stock Alerts
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for alert in active_alerts %}
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-circle alert-icon"></i>
+                    <strong>{{ alert.material.name }}</strong> (Stock: {{ alert.current_stock_when_alerted }})
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="bi bi-box-seam me-2"></i>Low Stock Materials
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Material</th>
+                                <th>Current</th>
+                                <th>Min Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for material in low_stock_materials %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'core:material_detail' material.pk %}">
+                                        {{ material.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="badge badge-low-stock">{{ material.current_stock }}</span>
+                                </td>
+                                <td>{{ material.minimum_stock_level }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-arrow-repeat me-2"></i>Recent Stock Movements
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Material</th>
+                                <th>Type</th>
+                                <th>Qty</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movement in recent_movements %}
+                            <tr>
+                                <td>{{ movement.material.name|truncatewords:2 }}</td>
+                                <td>
+                                    {% if movement.movement_type == 'stock_in' %}
+                                        <span class="badge bg-success">In</span>
+                                    {% elif movement.movement_type == 'stock_out' %}
+                                        <span class="badge bg-danger">Out</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Adj</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ movement.quantity }}</td>
+                                <td>{{ movement.created_at|date:"M d" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">No movements yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-cash-flow me-2"></i>Recent Sales
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in recent_sales %}
+                            <tr>
+                                <td>{{ sale.product.name|truncatewords:2 }}</td>
+                                <td>{{ sale.quantity_sold }}</td>
+                                <td>₱ {{ sale.total_amount|floatformat:2 }}</td>
+                                <td>{{ sale.transaction_date|date:"M d" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">No sales yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'core:add_material' %}" class="btn btn-primary me-2">
+                    <i class="bi bi-plus-circle me-1"></i>Add Material
+                </a>
+                <a href="{% url 'core:add_product' %}" class="btn btn-success me-2">
+                    <i class="bi bi-plus-circle me-1"></i>Add Product
+                </a>
+                <a href="{% url 'core:record_stock_movement' %}" class="btn btn-info me-2">
+                    <i class="bi bi-plus-circle me-1"></i>Record Stock Movement
+                </a>
+                <a href="{% url 'core:record_sale' %}" class="btn btn-warning me-2">
+                    <i class="bi bi-plus-circle me-1"></i>Record Sale
+                </a>
+                <a href="{% url 'core:reports' %}" class="btn btn-secondary">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>View Reports
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
